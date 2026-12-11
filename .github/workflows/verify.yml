@@ -1,21 +1,31 @@
 name: verify
 
+# Verifies the published keys and the YubiHSM audit logs. It is named verify
+# rather than tests, since its badge states this repository's claim that
+# anyone can verify them.
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   keys:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: keys/scripts/verify.sh
+      - name: Verify the published keys
+        run: keys/scripts/verify.sh
 
   hsms:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: sudo apt-get install -y xxd
-      - run: for log in hsms/logs/yubihsm-*.md; do hsms/scripts/extract.sh "$log" | hsms/scripts/verify.sh; done
+      - name: Install xxd
+        run: sudo apt-get install -y xxd
+      - name: Verify the YubiHSM audit logs
+        run: for log in hsms/logs/yubihsm-*.md; do hsms/scripts/extract.sh "$log" | hsms/scripts/verify.sh; done
